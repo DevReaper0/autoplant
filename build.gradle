@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'com.modrinth.minotaur' version '2.+'
     id 'maven-publish'
 }
@@ -16,7 +16,11 @@ modrinth {
     projectId = "fastplant"
     versionNumber = "${project.mod_version}+${project.minecraft_version}"
     versionName = "v${project.mod_version} for Minecraft ${project.minecraft_version}"
-    gameVersions.set(project.minecraft_versions.split(',').toList())
+    gameVersions.set(
+            (project.minecraft_versions =~ /[~<>=x^*]/).find()
+                    ? [project.minecraft_version]
+                    : project.minecraft_versions.split(',').toList()
+    )
     dependencies {
         required.project "fabric-api"
     }
